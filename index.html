@@ -1,0 +1,93 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>JaVelo Loader</title>
+
+    <style>
+        body {
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            height: 100vh;
+            margin: 0;
+            background: #f2f6fa;
+            font-family: Arial, sans-serif;
+        }
+
+        /* Background square behind logo */
+        .logo-bg {
+            width: 340px;
+            height: 340px;
+            background: #ffffff;
+            border-radius: 22px;
+            box-shadow: 0 10px 25px rgba(0, 0, 0, 0.15);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+        }
+
+        /* Loader inside square */
+        .logo-loader {
+            width: 280px;
+            height: 280px;
+
+            background: linear-gradient(135deg,
+                    #76c7ff 0%,
+                    #0044ff 40%,
+                    #222222 70%,
+                    #222222 100%);
+            background-size: 300% 300%;
+            animation: fillAnimation 4s infinite linear;
+
+            mask-image: url("logo.png");
+            mask-size: contain;
+            mask-position: center;
+            mask-repeat: no-repeat;
+
+            -webkit-mask-image: url("logo.png");
+            -webkit-mask-size: contain;
+            -webkit-mask-position: center;
+            -webkit-mask-repeat: no-repeat;
+        }
+
+        @keyframes fillAnimation {
+            0% {
+                background-position: -100% -100%;
+            }
+
+            100% {
+                background-position: 200% 200%;
+            }
+        }
+
+        /* JaVelo bigger text */
+        .loading-text {
+            margin-top: 32px;
+            font-size: 42px;
+            font-weight: 800;
+            background: linear-gradient(90deg, #76c7ff, #0044ff, #222222);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            letter-spacing: 4px;
+        }
+    </style>
+
+</head>
+
+<body>
+
+    <!-- Background Square -->
+    <div class="logo-bg">
+        <div class="logo-loader"></div>
+    </div>
+
+    <!-- Text -->
+    <div class="loading-text">JaVelo</div>
+
+</body>
+
+</html>
