@@ -1,0 +1,1568 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>JaVelo - Login & Signup</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <script src="https://accounts.google.com/gsi/client" async defer></script>
+    <style>
+        /* Google Sign-In Button Styling */
+        #google-login-btn {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 12px;
+            padding: 18px 24px;
+            width: 100%;
+            border: 1.5px solid #e0e0e0;
+            border-radius: 16px;
+            background: #ffffff;
+            font-size: 16px;
+            font-weight: 600;
+            transition: all 0.3s ease;
+        }
+
+        #google-login-btn:hover {
+            border-color: #76c7ff;
+            background: #f8fbff;
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.05);
+        }
+
+        #google-login-btn i {
+            color: #DB4437;
+            font-size: 20px;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+        }
+
+        body {
+            background-color: #ffffff;
+            color: #333333;
+            overflow-x: hidden;
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 20px;
+        }
+
+        .app-container {
+            width: 100%;
+            max-width: 400px;
+            height: 700px;
+            background: #ffffff;
+            border-radius: 24px;
+            box-shadow: 0 10px 40px rgba(0, 0, 0, 0.08);
+            overflow: hidden;
+            position: relative;
+            border: 1px solid #f0f0f0;
+        }
+
+        /* Screen Container */
+        .screen-container {
+            width: 100%;
+            height: 100%;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .screen {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            padding: 30px 24px;
+            display: flex;
+            flex-direction: column;
+            opacity: 0;
+            pointer-events: none;
+            transition: opacity 0.4s ease, transform 0.4s ease;
+            transform: translateX(20px);
+            overflow-y: auto;
+        }
+
+        .screen.active {
+            opacity: 1;
+            pointer-events: all;
+            transform: translateX(0);
+        }
+
+        /* Skip Button */
+        .skip-btn {
+            position: absolute;
+            top: 20px;
+            right: 20px;
+            background: none;
+            border: none;
+            color: #888888;
+            font-size: 15px;
+            font-weight: 500;
+            cursor: pointer;
+            z-index: 10;
+            padding: 8px 12px;
+        }
+
+        .skip-btn:hover {
+            color: #555555;
+        }
+
+        /* Header */
+        .header {
+            text-align: center;
+            margin-top: 30px;
+            margin-bottom: 40px;
+        }
+
+        .logo-container {
+            display: flex;
+            justify-content: center;
+            margin-bottom: 20px;
+        }
+
+        .logo-gradient {
+            width: 80px;
+            height: 80px;
+            background: linear-gradient(135deg, #76c7ff 0%, #0044ff 50%, #222222 100%);
+            border-radius: 20px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 36px;
+            font-weight: 900;
+            color: white;
+            box-shadow: 0 8px 20px rgba(118, 199, 255, 0.3);
+        }
+
+        .app-name {
+            font-size: 32px;
+            font-weight: 800;
+            background: linear-gradient(to right, #0044ff, #76c7ff);
+            -webkit-background-clip: text;
+            background-clip: text;
+            color: transparent;
+            margin-bottom: 8px;
+        }
+
+        .subtitle {
+            font-size: 16px;
+            color: #666666;
+            line-height: 1.5;
+            max-width: 280px;
+            margin: 0 auto;
+        }
+
+        /* Form Elements */
+        .form-container {
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+        }
+
+        .form-title {
+            font-size: 28px;
+            font-weight: 700;
+            color: #222222;
+            margin-bottom: 8px;
+        }
+
+        .form-subtitle {
+            font-size: 16px;
+            color: #666666;
+            margin-bottom: 30px;
+        }
+
+        .input-group {
+            margin-bottom: 24px;
+        }
+
+        .input-label {
+            display: block;
+            font-size: 15px;
+            font-weight: 500;
+            color: #444444;
+            margin-bottom: 8px;
+        }
+
+        .input-wrapper {
+            position: relative;
+        }
+
+        .input-field {
+            width: 100%;
+            padding: 16px 20px;
+            border: 1.5px solid #e0e0e0;
+            border-radius: 12px;
+            font-size: 16px;
+            color: #333333;
+            background: #f9f9f9;
+            transition: all 0.3s ease;
+        }
+
+        .input-field:focus {
+            outline: none;
+            border-color: #76c7ff;
+            background: #ffffff;
+            box-shadow: 0 0 0 3px rgba(118, 199, 255, 0.1);
+        }
+
+        .input-with-button {
+            display: flex;
+            gap: 10px;
+        }
+
+        .input-with-button .input-field {
+            flex: 1;
+        }
+
+        .otp-btn {
+            padding: 0 20px;
+            background: linear-gradient(135deg, #0044ff, #76c7ff);
+            border: none;
+            border-radius: 12px;
+            color: white;
+            font-size: 14px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            white-space: nowrap;
+        }
+
+        .otp-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(118, 199, 255, 0.3);
+        }
+
+        .password-toggle {
+            position: absolute;
+            right: 15px;
+            top: 50%;
+            transform: translateY(-50%);
+            background: none;
+            border: none;
+            color: #888888;
+            cursor: pointer;
+            font-size: 18px;
+        }
+
+        /* Buttons */
+        .login-options {
+            display: flex;
+            flex-direction: column;
+            gap: 16px;
+            margin-top: 20px;
+        }
+
+        .option-btn {
+            padding: 18px 24px;
+            border: 1.5px solid #e0e0e0;
+            border-radius: 16px;
+            background: #ffffff;
+            color: #333333;
+            font-size: 16px;
+            font-weight: 600;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 12px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+
+        .option-btn:hover {
+            border-color: #76c7ff;
+            background: #f8fbff;
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.05);
+        }
+
+        .option-btn i {
+            font-size: 20px;
+        }
+
+        .mobile-btn i {
+            color: #0044ff;
+        }
+
+        .google-btn i {
+            color: #DB4437;
+        }
+
+        .email-btn i {
+            color: #76c7ff;
+        }
+
+        .primary-btn {
+            padding: 18px;
+            background: linear-gradient(135deg, #0044ff, #76c7ff);
+            border: none;
+            border-radius: 16px;
+            color: white;
+            font-size: 17px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            margin-top: 10px;
+        }
+
+        .primary-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 20px rgba(118, 199, 255, 0.4);
+        }
+
+        .primary-btn:active {
+            transform: translateY(0);
+        }
+
+        /* Links */
+        .link-container {
+            text-align: center;
+            margin-top: 20px;
+        }
+
+        .link-text {
+            color: #666666;
+            font-size: 15px;
+        }
+
+        .link {
+            color: #0044ff;
+            text-decoration: none;
+            font-weight: 600;
+            cursor: pointer;
+        }
+
+        .link:hover {
+            text-decoration: underline;
+        }
+
+        .forgot-link {
+            text-align: right;
+            margin-bottom: 24px;
+        }
+
+        .forgot-link a {
+            color: #0044ff;
+            text-decoration: none;
+            font-size: 15px;
+            font-weight: 500;
+        }
+
+        .forgot-link a:hover {
+            text-decoration: underline;
+        }
+
+        /* Back Button */
+        .back-btn {
+            background: none;
+            border: none;
+            color: #666666;
+            font-size: 16px;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            cursor: pointer;
+            margin-bottom: 24px;
+            padding: 8px 0;
+        }
+
+        .back-btn:hover {
+            color: #333333;
+        }
+
+        /* Progress Dots */
+        .progress-dots {
+            display: flex;
+            justify-content: center;
+            gap: 8px;
+            margin-top: 30px;
+        }
+
+        .dot {
+            width: 8px;
+            height: 8px;
+            border-radius: 50%;
+            background: #e0e0e0;
+            transition: all 0.3s ease;
+        }
+
+        .dot.active {
+            background: #0044ff;
+            transform: scale(1.2);
+        }
+
+        /* OTP Timer */
+        .otp-timer {
+            text-align: center;
+            margin-top: 10px;
+            font-size: 14px;
+            color: #666666;
+        }
+
+        .otp-timer span {
+            color: #0044ff;
+            font-weight: 600;
+        }
+
+        /* Toast Notification */
+        .toast {
+            position: fixed;
+            bottom: 30px;
+            left: 50%;
+            transform: translateX(-50%) translateY(100px);
+            background: #222222;
+            color: white;
+            padding: 16px 24px;
+            border-radius: 12px;
+            font-size: 15px;
+            font-weight: 500;
+            z-index: 1000;
+            opacity: 0;
+            transition: all 0.3s ease;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.2);
+        }
+
+        .toast.show {
+            opacity: 1;
+            transform: translateX(-50%) translateY(0);
+        }
+
+        /* Hide scrollbar for Chrome, Safari and Opera */
+        .screen::-webkit-scrollbar {
+            display: none;
+        }
+
+        /* Hide scrollbar for IE, Edge and Firefox */
+        .screen {
+            -ms-overflow-style: none;
+            /* IE and Edge */
+            scrollbar-width: none;
+            /* Firefox */
+        }
+
+        /* Responsive */
+        @media (max-height: 700px) {
+            .app-container {
+                height: 600px;
+            }
+
+            .header {
+                margin-top: 10px;
+                margin-bottom: 20px;
+            }
+        }
+    </style>
+</head>
+
+<body>
+    <div class="app-container">
+        <!-- Toast Notification -->
+        <div class="toast" id="toast"></div>
+
+        <!-- Skip Button -->
+        <button class="skip-btn" id="skip-btn">Skip</button>
+
+        <div class="screen-container">
+            <!-- Screen 1: Welcome / Login Options -->
+            <div class="screen active" id="screen-welcome">
+                <div class="header">
+                    <div class="logo-container">
+                        <div class="logo-gradient">J</div>
+                    </div>
+                    <h1 class="app-name">JaVelo</h1>
+                    <p class="subtitle">Connect with fellow travelers. Share rides, split costs, and journey together.
+                    </p>
+                </div>
+
+                <div class="login-options">
+                    <button class="option-btn mobile-btn" id="mobile-login-btn">
+                        <i class="fas fa-mobile-alt"></i> Continue with Mobile
+                    </button>
+                    <button class="option-btn google-btn" id="google-login-btn">
+                        <i class="fab fa-google"></i> Continue with Google
+                    </button>
+                    <button class="option-btn email-btn" id="email-login-btn">
+                        <i class="fas fa-envelope"></i> Continue with Email
+                    </button>
+                </div>
+
+                <div class="progress-dots">
+                    <div class="dot active"></div>
+                    <div class="dot"></div>
+                    <div class="dot"></div>
+                    <div class="dot"></div>
+                    <div class="dot"></div>
+                </div>
+            </div>
+
+            <!-- Screen 2: Mobile Login -->
+            <div class="screen" id="screen-mobile-login">
+                <button class="back-btn" id="back-from-mobile-login">
+                    <i class="fas fa-arrow-left"></i> Back
+                </button>
+
+                <h2 class="form-title">Sign in with Mobile</h2>
+                <p class="form-subtitle">Enter your mobile number to continue</p>
+
+                <div class="form-container">
+                    <div class="input-group">
+                        <label class="input-label">Mobile Number</label>
+                        <div class="input-wrapper">
+                            <input type="tel" class="input-field" id="mobile-number" placeholder="+91 9876543210"
+                                maxlength="15">
+                        </div>
+                    </div>
+
+                    <div class="input-group">
+                        <label class="input-label">Password</label>
+                        <div class="input-wrapper">
+                            <input type="password" class="input-field" id="mobile-password"
+                                placeholder="Enter your password">
+                            <button class="password-toggle" id="mobile-password-toggle">
+                                <i class="far fa-eye"></i>
+                            </button>
+                        </div>
+                    </div>
+
+                    <div class="forgot-link">
+                        <a href="#" id="mobile-forgot-link">Forgot password?</a>
+                    </div>
+
+                    <button class="primary-btn" id="mobile-login-submit">Sign In</button>
+
+                    <div class="link-container">
+                        <p class="link-text">Don't have an account? <span class="link" id="mobile-signup-link">Sign
+                                up</span></p>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Screen 3: Mobile Signup -->
+            <div class="screen" id="screen-mobile-signup">
+                <button class="back-btn" id="back-from-mobile-signup">
+                    <i class="fas fa-arrow-left"></i> Back
+                </button>
+
+                <h2 class="form-title">Create Account</h2>
+                <p class="form-subtitle">Sign up with your mobile number</p>
+
+                <div class="form-container">
+                    <div class="input-group">
+                        <label class="input-label">Mobile Number</label>
+                        <div class="input-wrapper">
+                            <input type="tel" class="input-field" id="signup-mobile" placeholder="+91 9876543210"
+                                maxlength="15">
+                        </div>
+                    </div>
+
+                    <div class="input-group">
+                        <label class="input-label">OTP</label>
+                        <div class="input-with-button">
+                            <input type="text" class="input-field" id="mobile-otp" placeholder="Enter 6-digit OTP"
+                                maxlength="6">
+                            <button class="otp-btn" id="send-mobile-otp">Send OTP</button>
+                        </div>
+                        <div class="otp-timer" id="mobile-otp-timer"></div>
+                    </div>
+
+                    <div class="input-group">
+                        <label class="input-label">Password</label>
+                        <div class="input-wrapper">
+                            <input type="password" class="input-field" id="signup-mobile-password"
+                                placeholder="Create a password">
+                            <button class="password-toggle" id="signup-mobile-password-toggle">
+                                <i class="far fa-eye"></i>
+                            </button>
+                        </div>
+                    </div>
+
+                    <div class="input-group">
+                        <label class="input-label">Confirm Password</label>
+                        <div class="input-wrapper">
+                            <input type="password" class="input-field" id="confirm-mobile-password"
+                                placeholder="Re-enter password">
+                            <button class="password-toggle" id="confirm-mobile-password-toggle">
+                                <i class="far fa-eye"></i>
+                            </button>
+                        </div>
+                    </div>
+
+                    <button class="primary-btn" id="mobile-signup-submit">Sign Up</button>
+
+                    <div class="link-container">
+                        <p class="link-text">Already have an account? <span class="link" id="go-to-mobile-login">Sign
+                                in</span></p>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Screen 3.5: Mobile Verification -->
+            <div class="screen" id="screen-mobile-verify">
+                <button class="back-btn" id="back-from-mobile-verify">
+                    <i class="fas fa-arrow-left"></i> Back
+                </button>
+
+                <h2 class="form-title">Verify Mobile</h2>
+                <p class="form-subtitle">Enter the OTP sent to your mobile</p>
+
+                <div class="form-container">
+                    <div class="input-group">
+                        <label class="input-label">Mobile Number</label>
+                        <div class="input-wrapper">
+                            <input type="tel" class="input-field" id="verify-mobile" placeholder="+91 9876543210"
+                                maxlength="15">
+                        </div>
+                    </div>
+
+                    <div class="input-group">
+                        <label class="input-label">OTP</label>
+                        <div class="input-wrapper">
+                            <input type="text" class="input-field" id="verify-mobile-otp"
+                                placeholder="Enter 6-digit OTP" maxlength="6">
+                        </div>
+                    </div>
+
+                    <button class="primary-btn" id="mobile-verify-submit">Verify</button>
+
+                    <div class="link-container">
+                        <p class="link-text">Didn't receive OTP? <span class="link" id="resend-mobile-otp">Resend</span>
+                        </p>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Screen 4: Email Login -->
+            <div class="screen" id="screen-email-login">
+                <button class="back-btn" id="back-from-email-login">
+                    <i class="fas fa-arrow-left"></i> Back
+                </button>
+
+                <h2 class="form-title">Sign in with Email</h2>
+                <p class="form-subtitle">Sign in to see your travel history</p>
+
+                <div class="form-container">
+                    <div class="input-group">
+                        <label class="input-label">Email</label>
+                        <div class="input-wrapper">
+                            <input type="email" class="input-field" id="email" placeholder="almedenskurt@example.com">
+                        </div>
+                    </div>
+
+                    <div class="input-group">
+                        <label class="input-label">Password</label>
+                        <div class="input-wrapper">
+                            <input type="password" class="input-field" id="email-password"
+                                placeholder="Enter your password">
+                            <button class="password-toggle" id="email-password-toggle">
+                                <i class="far fa-eye"></i>
+                            </button>
+                        </div>
+                    </div>
+
+                    <div class="forgot-link">
+                        <a href="#" id="email-forgot-link">Forgot password?</a>
+                    </div>
+
+                    <button class="primary-btn" id="email-login-submit">Sign In</button>
+
+                    <div class="link-container">
+                        <p class="link-text">Don't have an account? <span class="link" id="email-signup-link">Sign
+                                up</span></p>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Screen 5: Email Signup -->
+            <div class="screen" id="screen-email-signup">
+                <button class="back-btn" id="back-from-email-signup">
+                    <i class="fas fa-arrow-left"></i> Back
+                </button>
+
+                <h2 class="form-title">Create Account</h2>
+                <p class="form-subtitle">Sign up with your email address</p>
+
+                <div class="form-container">
+                    <div class="input-group">
+                        <label class="input-label">Email</label>
+                        <div class="input-wrapper">
+                            <input type="email" class="input-field" id="signup-email" placeholder="your@email.com">
+                        </div>
+                    </div>
+
+                    <div class="input-group">
+                        <label class="input-label">OTP</label>
+                        <div class="input-with-button">
+                            <input type="text" class="input-field" id="email-otp" placeholder="Enter 6-digit OTP"
+                                maxlength="6">
+                            <button class="otp-btn" id="send-email-otp">Send OTP</button>
+                        </div>
+                        <div class="otp-timer" id="email-otp-timer"></div>
+                    </div>
+
+                    <div class="input-group">
+                        <label class="input-label">Password</label>
+                        <div class="input-wrapper">
+                            <input type="password" class="input-field" id="signup-email-password"
+                                placeholder="Create a password">
+                            <button class="password-toggle" id="signup-email-password-toggle">
+                                <i class="far fa-eye"></i>
+                            </button>
+                        </div>
+                    </div>
+
+                    <div class="input-group">
+                        <label class="input-label">Confirm Password</label>
+                        <div class="input-wrapper">
+                            <input type="password" class="input-field" id="confirm-email-password"
+                                placeholder="Re-enter password">
+                            <button class="password-toggle" id="confirm-email-password-toggle">
+                                <i class="far fa-eye"></i>
+                            </button>
+                        </div>
+                    </div>
+
+                    <button class="primary-btn" id="email-signup-submit">Sign Up</button>
+
+                    <div class="link-container">
+                        <p class="link-text">Already have an account? <span class="link" id="go-to-email-login">Sign
+                                in</span></p>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Screen 6: Forgot Password -->
+            <div class="screen" id="screen-forgot-password">
+                <button class="back-btn" id="back-from-forgot">
+                    <i class="fas fa-arrow-left"></i> Back
+                </button>
+
+                <h2 class="form-title">Forgot Password</h2>
+                <p class="form-subtitle" id="forgot-subtitle">Please enter your registered email or mobile number</p>
+
+                <div class="form-container">
+                    <div class="input-group">
+                        <label class="input-label" id="forgot-input-label">Email / Mobile</label>
+                        <div class="input-wrapper">
+                            <input type="text" class="input-field" id="forgot-identifier"
+                                placeholder="Enter email or mobile">
+                        </div>
+                    </div>
+
+                    <button class="primary-btn" id="forgot-submit">Confirm</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Add these to your existing JavaScript
+
+        // Update the API base URL
+        const API_BASE_URL = 'http://localhost/JaVelo_app'; // Adjust to your project path
+
+        // Function to send email OTP
+        // Function to send email OTP
+        // Function to send email OTP
+        async function sendEmailOTP(email) {
+            try {
+                showToast('Sending OTP...');
+                console.log('Sending OTP to:', email);
+
+                // Use absolute URL with your correct path
+                const url = 'send-email-otp.php';
+                console.log('Calling URL:', url);
+
+                const response = await fetch(url, {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                        'Accept': 'application/json'
+                    },
+                    body: JSON.stringify({ email: email })
+                });
+
+                console.log('Response status:', response.status);
+                console.log('Response headers:', response.headers);
+
+                const text = await response.text();
+                console.log('Raw response:', text);
+
+                let data;
+                try {
+                    data = JSON.parse(text);
+                } catch (parseError) {
+                    console.error('Failed to parse JSON:', text);
+                    throw new Error('Invalid response from server');
+                }
+
+                console.log('Parsed data:', data);
+
+                if (data.success) {
+                    showToast('OTP sent successfully! Check console for OTP.');
+                    console.log('📧 Your OTP is:', data.testOtp);
+                    console.log('📝 Note:', data.note || '');
+                    return true;
+                } else {
+                    showToast(data.message || 'Failed to send OTP');
+                    console.error('Server error:', data);
+                    return false;
+                }
+            } catch (error) {
+                console.error('Network/JavaScript Error:', error);
+                showToast('Error: ' + error.message);
+                return false;
+            }
+        }
+        // Function to verify email and register
+        async function verifyEmailAndRegister(email, otp, password, confirmPassword) {
+            try {
+                if (password !== confirmPassword) {
+                    showToast('Passwords do not match');
+                    return false;
+                }
+
+                showToast('Creating account...');
+
+                const response = await fetch(`${API_BASE_URL}/verify-email-otp.php`, {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                    },
+                    body: JSON.stringify({
+                        email,
+                        otp,
+                        password
+                    })
+                });
+
+                const data = await response.json();
+
+                if (data.success) {
+                    // Save token to localStorage
+                    localStorage.setItem('auth_token', data.token);
+                    localStorage.setItem('user', JSON.stringify(data.user));
+
+                    showToast('Account created successfully!');
+
+                    // Redirect to home page after 2 seconds
+                    setTimeout(() => {
+                        window.location.href = 'home.html';
+                    }, 2000);
+
+                    return true;
+                } else {
+                    showToast(data.message || 'Registration failed');
+                    return false;
+                }
+            } catch (error) {
+                console.error('Registration error:', error);
+                showToast('Network error. Please try again.');
+                return false;
+            }
+        }
+
+        // Function to login with email
+        async function loginWithEmail(email, password) {
+            try {
+                showToast('Logging in...');
+
+                const response = await fetch(`${API_BASE_URL}/login-email.php`, {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                    },
+                    body: JSON.stringify({ email, password })
+                });
+
+                const data = await response.json();
+
+                if (data.success) {
+                    localStorage.setItem('auth_token', data.token);
+                    localStorage.setItem('user', JSON.stringify(data.user));
+
+                    showToast('Login successful! Redirecting...');
+
+                    setTimeout(() => {
+                        window.location.href = 'home.html';
+                    }, 1500);
+
+                    return true;
+                } else {
+                    showToast(data.message || 'Login failed');
+                    return false;
+                }
+            } catch (error) {
+                console.error('Login error:', error);
+                showToast('Network error. Please try again.');
+                return false;
+            }
+        }
+
+        // Update the email OTP button event listener
+        document.getElementById('send-email-otp').addEventListener('click', async () => {
+            const email = document.getElementById('signup-email').value;
+
+            if (!validateEmail(email)) {
+                showToast('Please enter a valid email address');
+                return;
+            }
+
+            // Disable button for 60 seconds
+            const otpBtn = document.getElementById('send-email-otp');
+            otpBtn.disabled = true;
+            otpBtn.textContent = 'Sending...';
+
+            // Send OTP
+            const success = await sendEmailOTP(email);
+
+            if (success) {
+                startOTPTimer('email-otp-timer');
+            }
+
+            // Re-enable button
+            setTimeout(() => {
+                otpBtn.disabled = false;
+                otpBtn.textContent = 'Send OTP';
+            }, 60000);
+        });
+
+        // Update email signup submit
+        document.getElementById('email-signup-submit').addEventListener('click', async () => {
+            const email = document.getElementById('signup-email').value;
+            const otp = document.getElementById('email-otp').value;
+            const password = document.getElementById('signup-email-password').value;
+            const confirmPassword = document.getElementById('confirm-email-password').value;
+
+            if (!validateEmail(email)) {
+                showToast('Please enter a valid email address');
+                return;
+            }
+
+            if (!otp || otp.length !== 6) {
+                showToast('Please enter a valid 6-digit OTP');
+                return;
+            }
+
+            if (!validatePassword(password)) {
+                showToast('Password must be at least 6 characters');
+                return;
+            }
+
+            if (password !== confirmPassword) {
+                showToast('Passwords do not match');
+                return;
+            }
+
+            await verifyEmailAndRegister(email, otp, password, confirmPassword);
+        });
+
+        // Update email login
+        document.getElementById('email-login-submit').addEventListener('click', async () => {
+            const email = document.getElementById('email').value;
+            const password = document.getElementById('email-password').value;
+
+            if (!validateEmail(email)) {
+                showToast('Please enter a valid email address');
+                return;
+            }
+
+            if (!validatePassword(password)) {
+                showToast('Password must be at least 6 characters');
+                return;
+            }
+
+            await loginWithEmail(email, password);
+        });
+
+        // Function to send OTP
+        async function sendOTP(mobile) {
+            try {
+                showToast('Sending OTP...');
+
+                const response = await fetch(`${API_BASE_URL}/send-otp`, {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                    },
+                    body: JSON.stringify({ mobile })
+                });
+
+                const data = await response.json();
+
+                if (data.success) {
+                    showToast('OTP sent successfully!');
+                    console.log('Test OTP (check console):', data.testOtp); // For testing
+                    return true;
+                } else {
+                    showToast(data.message || 'Failed to send OTP');
+                    return false;
+                }
+            } catch (error) {
+                console.error('Error sending OTP:', error);
+                showToast('Network error. Please try again.');
+                return false;
+            }
+        }
+
+        // Function to verify and register
+        async function verifyAndRegister(mobile, otp, password, name) {
+            try {
+                showToast('Verifying...');
+
+                const response = await fetch(`${API_BASE_URL}/verify-register`, {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                    },
+                    body: JSON.stringify({
+                        mobile,
+                        otp,
+                        password,
+                        name: name || `User_${mobile}`
+                    })
+                });
+
+                const data = await response.json();
+
+                if (data.success) {
+                    // Save token to localStorage
+                    localStorage.setItem('auth_token', data.token);
+                    localStorage.setItem('user', JSON.stringify(data.user));
+
+                    showToast('Registration successful! Redirecting...');
+
+                    // Redirect to home page after 2 seconds
+                    setTimeout(() => {
+                        window.location.href = 'home.html'; // Change to your home page
+                    }, 2000);
+
+                    return true;
+                } else {
+                    showToast(data.message || 'Registration failed');
+                    return false;
+                }
+            } catch (error) {
+                console.error('Registration error:', error);
+                showToast('Network error. Please try again.');
+                return false;
+            }
+        }
+
+        // Function to login
+        async function loginWithMobile(mobile, password) {
+            try {
+                showToast('Logging in...');
+
+                const response = await fetch(`${API_BASE_URL}/login`, {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                    },
+                    body: JSON.stringify({ mobile, password })
+                });
+
+                const data = await response.json();
+
+                if (data.success) {
+                    // Save token to localStorage
+                    localStorage.setItem('auth_token', data.token);
+                    localStorage.setItem('user', JSON.stringify(data.user));
+
+                    showToast('Login successful! Redirecting...');
+
+                    // Redirect to home page
+                    setTimeout(() => {
+                        window.location.href = 'home.html';
+                    }, 1500);
+
+                    return true;
+                } else {
+                    showToast(data.message || 'Login failed');
+                    return false;
+                }
+            } catch (error) {
+                console.error('Login error:', error);
+                showToast('Network error. Please try again.');
+                return false;
+            }
+        }
+        // ============= GOOGLE AUTHENTICATION =============
+
+        // Replace with your actual Google Client ID
+        const GOOGLE_CLIENT_ID = "177801423826-mq814s6ue8lsadklg7aea6lbnqjkj44u.apps.googleusercontent.com";
+
+        // Handle Google Sign-In Response
+        function handleGoogleSignIn(response) {
+            console.log("Google Sign-In Response:", response);
+
+            // Decode the JWT token to get user info
+            const responsePayload = decodeJWT(response.credential);
+
+            if (responsePayload) {
+                const userData = {
+                    id: responsePayload.sub,
+                    name: responsePayload.name,
+                    email: responsePayload.email,
+                    picture: responsePayload.picture,
+                    verified_email: responsePayload.email_verified
+                };
+
+                console.log("User signed in with Google:", userData);
+
+                // Show success message
+                showToast(`Welcome ${userData.name}!`);
+
+                // Here you would send user data to your backend
+                // sendUserDataToBackend(userData);
+
+                // For now, just show success
+                showToast("Google authentication successful!");
+
+                // In real app, redirect to home page
+                // redirectToHomePage();
+            }
+        }
+
+        // Decode JWT token
+        function decodeJWT(token) {
+            try {
+                const base64Url = token.split('.')[1];
+                const base64 = base64Url.replace(/-/g, '+').replace(/_/g, '/');
+                const jsonPayload = decodeURIComponent(
+                    atob(base64)
+                        .split('')
+                        .map(c => '%' + ('00' + c.charCodeAt(0).toString(16)).slice(-2))
+                        .join('')
+                );
+                return JSON.parse(jsonPayload);
+            } catch (error) {
+                console.error("Error decoding JWT:", error);
+                return null;
+            }
+        }
+
+        // Initialize Google Sign-In when page loads
+        window.addEventListener('load', function () {
+            if (typeof google !== 'undefined') {
+                google.accounts.id.initialize({
+                    client_id: GOOGLE_CLIENT_ID,
+                    callback: handleGoogleSignIn,
+                    auto_select: false,
+                    cancel_on_tap_outside: true
+                });
+
+                // Render the Google Sign-In button
+                google.accounts.id.renderButton(
+                    document.getElementById('google-login-btn'),
+                    {
+                        type: 'standard',
+                        theme: 'outline',
+                        size: 'large',
+                        text: 'signin_with',
+                        shape: 'rectangular',
+                        logo_alignment: 'left',
+                        width: '350'
+                    }
+                );
+
+                // Show One Tap dialog for returning users
+                google.accounts.id.prompt();
+            } else {
+                console.warn("Google Sign-In library failed to load");
+            }
+        });
+        // Screen Management
+        const screens = {
+            welcome: document.getElementById('screen-welcome'),
+            mobileLogin: document.getElementById('screen-mobile-login'),
+            mobileSignup: document.getElementById('screen-mobile-signup'),
+            mobileVerify: document.getElementById('screen-mobile-verify'),
+            emailLogin: document.getElementById('screen-email-login'),
+            emailSignup: document.getElementById('screen-email-signup'),
+            forgotPassword: document.getElementById('screen-forgot-password'),
+            resetPassword: null
+        };
+
+        let currentScreen = 'welcome';
+        let forgotPasswordType = ''; // 'mobile' or 'email'
+
+        function showScreen(screenName) {
+            // Hide all screens
+            Object.values(screens).forEach(screen => {
+                if (screen) {
+                    screen.classList.remove('active');
+                }
+            });
+
+            // Show the requested screen
+            const screenElement = document.getElementById(`screen-${screenName}`);
+            if (screenElement) {
+                screenElement.classList.add('active');
+                currentScreen = screenName;
+
+                // Update progress dots
+                updateProgressDots();
+            }
+        }
+
+        function updateProgressDots() {
+            const dots = document.querySelectorAll('.dot');
+            const screenOrder = ['welcome', 'mobile-login', 'mobile-signup', 'email-login', 'email-signup'];
+            const currentIndex = screenOrder.indexOf(currentScreen);
+
+            dots.forEach((dot, index) => {
+                if (index <= currentIndex) {
+                    dot.classList.add('active');
+                } else {
+                    dot.classList.remove('active');
+                }
+            });
+        }
+
+        // Navigation Events
+        document.getElementById('mobile-login-btn').addEventListener('click', () => showScreen('mobile-login'));
+        document.getElementById('email-login-btn').addEventListener('click', () => showScreen('email-login'));
+        document.getElementById('skip-btn').addEventListener('click', () => {
+            showToast('Skipping to home page...');
+            // In a real app, this would redirect to the main app
+        });
+
+        // Back Buttons
+        document.getElementById('back-from-mobile-login').addEventListener('click', () => showScreen('welcome'));
+        document.getElementById('back-from-mobile-signup').addEventListener('click', () => showScreen('mobile-login'));
+        document.getElementById('back-from-mobile-verify').addEventListener('click', () => showScreen('mobile-login'));
+        document.getElementById('back-from-email-login').addEventListener('click', () => showScreen('welcome'));
+        document.getElementById('back-from-email-signup').addEventListener('click', () => showScreen('email-login'));
+        document.getElementById('back-from-forgot').addEventListener('click', () => {
+            if (forgotPasswordType === 'mobile') {
+                showScreen('mobile-login');
+            } else {
+                showScreen('email-login');
+            }
+        });
+
+        // Link Navigation
+        document.getElementById('mobile-signup-link').addEventListener('click', () => showScreen('mobile-signup'));
+        document.getElementById('go-to-mobile-login').addEventListener('click', () => showScreen('mobile-login'));
+        document.getElementById('email-signup-link').addEventListener('click', () => showScreen('email-signup'));
+        document.getElementById('go-to-email-login').addEventListener('click', () => showScreen('email-login'));
+
+        // Forgot Password Links
+        document.getElementById('mobile-forgot-link').addEventListener('click', (e) => {
+            e.preventDefault();
+            forgotPasswordType = 'mobile';
+            document.getElementById('forgot-subtitle').textContent = 'Please enter your registered mobile number';
+            document.getElementById('forgot-input-label').textContent = 'Mobile Number';
+            document.getElementById('forgot-identifier').placeholder = '+91 9876543210';
+            showScreen('forgot-password');
+        });
+
+        document.getElementById('email-forgot-link').addEventListener('click', (e) => {
+            e.preventDefault();
+            forgotPasswordType = 'email';
+            document.getElementById('forgot-subtitle').textContent = 'Please enter your registered email';
+            document.getElementById('forgot-input-label').textContent = 'Email';
+            document.getElementById('forgot-identifier').placeholder = 'your@email.com';
+            showScreen('forgot-password');
+        });
+
+        // Password Toggle Functionality
+        function setupPasswordToggle(passwordInputId, toggleButtonId) {
+            const passwordInput = document.getElementById(passwordInputId);
+            const toggleButton = document.getElementById(toggleButtonId);
+
+            if (passwordInput && toggleButton) {
+                toggleButton.addEventListener('click', () => {
+                    const type = passwordInput.getAttribute('type') === 'password' ? 'text' : 'password';
+                    passwordInput.setAttribute('type', type);
+
+                    // Toggle icon
+                    toggleButton.innerHTML = type === 'password' ?
+                        '<i class="far fa-eye"></i>' : '<i class="far fa-eye-slash"></i>';
+                });
+            }
+        }
+
+        // Setup all password toggles
+        setupPasswordToggle('mobile-password', 'mobile-password-toggle');
+        setupPasswordToggle('signup-mobile-password', 'signup-mobile-password-toggle');
+        setupPasswordToggle('confirm-mobile-password', 'confirm-mobile-password-toggle');
+        setupPasswordToggle('email-password', 'email-password-toggle');
+        setupPasswordToggle('signup-email-password', 'signup-email-password-toggle');
+        setupPasswordToggle('confirm-email-password', 'confirm-email-password-toggle');
+
+        // OTP Timer Functionality
+        function startOTPTimer(timerElementId, seconds = 60) {
+            const timerElement = document.getElementById(timerElementId);
+            if (!timerElement) return;
+
+            let timeLeft = seconds;
+
+            const timer = setInterval(() => {
+                timerElement.innerHTML = `Resend OTP in <span>${timeLeft}s</span>`;
+                timeLeft--;
+
+                if (timeLeft < 0) {
+                    clearInterval(timer);
+                    timerElement.innerHTML = `<span style="color: #0044ff; cursor: pointer;" id="resend-otp">Resend OTP</span>`;
+
+                    // Add resend functionality
+                    document.getElementById('resend-otp')?.addEventListener('click', () => {
+                        showToast('OTP resent successfully!');
+                        startOTPTimer(timerElementId, seconds);
+                    });
+                }
+            }, 1000);
+        }
+
+        // OTP Send Buttons
+        document.getElementById('send-mobile-otp').addEventListener('click', async () => {
+            const mobile = document.getElementById('signup-mobile').value;
+
+            if (!mobile || mobile.length < 10) {
+                showToast('Please enter a valid mobile number');
+                return;
+            }
+
+            // Disable button for 60 seconds
+            const otpBtn = document.getElementById('send-mobile-otp');
+            otpBtn.disabled = true;
+            otpBtn.textContent = 'Sending...';
+
+            // Send OTP
+            const success = await sendOTP(mobile);
+
+            if (success) {
+                startOTPTimer('mobile-otp-timer');
+            }
+
+            // Re-enable button
+            setTimeout(() => {
+                otpBtn.disabled = false;
+                otpBtn.textContent = 'Send OTP';
+            }, 60000);
+        });
+
+
+
+        // Form Validations
+        function validateEmail(email) {
+            const re = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+            return re.test(email);
+        }
+
+        function validateMobile(mobile) {
+            const re = /^[\+]?[1-9][\d]{0,15}$/;
+            return re.test(mobile.replace(/\D/g, ''));
+        }
+
+        function validatePassword(password) {
+            return password.length >= 6;
+        }
+
+        // Form Submissions
+        document.getElementById('mobile-login-submit').addEventListener('click', async () => {
+            const mobile = document.getElementById('mobile-number').value;
+            const password = document.getElementById('mobile-password').value;
+
+            if (!validateMobile(mobile)) {
+                showToast('Please enter valid mobile number');
+                return;
+            }
+
+            if (!password) {
+                showToast('Please enter password');
+                return;
+            }
+
+            await loginWithMobile(mobile, password);
+        });
+
+        document.getElementById('mobile-signup-submit').addEventListener('click', async () => {
+            const mobile = document.getElementById('signup-mobile').value;
+            const otp = document.getElementById('mobile-otp').value;
+            const password = document.getElementById('signup-mobile-password').value;
+            const confirmPassword = document.getElementById('confirm-mobile-password').value;
+
+            // Validation
+            if (!validateMobile(mobile)) {
+                showToast('Please enter a valid mobile number');
+                return;
+            }
+
+            if (!otp || otp.length !== 6) {
+                showToast('Please enter a valid 6-digit OTP');
+                return;
+            }
+
+            if (!validatePassword(password)) {
+                showToast('Password must be at least 6 characters');
+                return;
+            }
+
+            if (password !== confirmPassword) {
+                showToast('Passwords do not match');
+                return;
+            }
+
+            // Call backend registration
+            await verifyAndRegister(mobile, otp, password);
+        });
+
+        document.getElementById('forgot-submit').addEventListener('click', async () => {
+            const identifier = document.getElementById('forgot-identifier').value;
+
+            if (forgotPasswordType === 'email') {
+                if (!validateEmail(identifier)) {
+                    showToast('Please enter a valid email address');
+                    return;
+                }
+
+                // Send forgot password request
+                try {
+                    showToast('Sending reset link...');
+                    const response = await fetch('forgot-password.php', {
+                        method: 'POST',
+                        headers: {
+                            'Content-Type': 'application/json',
+                        },
+                        body: JSON.stringify({
+                            identifier: identifier,
+                            type: 'email'
+                        })
+                    });
+
+                    const data = await response.json();
+
+                    if (data.success) {
+                        showToast(data.message);
+                        // Stay on forgot password screen or go back to login
+                        setTimeout(() => {
+                            showScreen('email-login');
+                        }, 2000);
+                    } else {
+                        showToast(data.message || 'Failed to send verification link');
+                    }
+                } catch (error) {
+                    showToast('Network error. Please try again.');
+                }
+            } else {
+                if (!validateMobile(identifier)) {
+                    showToast('Please enter a valid mobile number');
+                    return;
+                }
+
+                // Send forgot password request for mobile
+                try {
+                    showToast('Sending OTP...');
+                    const response = await fetch('forgot-password.php', {
+                        method: 'POST',
+                        headers: {
+                            'Content-Type': 'application/json',
+                        },
+                        body: JSON.stringify({
+                            identifier: identifier,
+                            type: 'mobile'
+                        })
+                    });
+
+                    const data = await response.json();
+
+                    if (data.success) {
+                        showToast(data.message);
+                        // Pre-fill mobile number and show verification screen
+                        document.getElementById('verify-mobile').value = identifier;
+                        showScreen('mobile-verify');
+                        if (data.testOtp) {
+                            console.log('Development OTP:', data.testOtp);
+                        }
+                    } else {
+                        showToast(data.message || 'Failed to send OTP');
+                    }
+                } catch (error) {
+                    showToast('Network error. Please try again.');
+                }
+            }
+        });
+
+        document.getElementById('mobile-verify-submit').addEventListener('click', async () => {
+            const mobile = document.getElementById('verify-mobile').value;
+            const otp = document.getElementById('verify-mobile-otp').value;
+
+            if (!validateMobile(mobile)) {
+                showToast('Please enter a valid mobile number');
+                return;
+            }
+
+            if (!otp || otp.length !== 6) {
+                showToast('Please enter a valid 6-digit OTP');
+                return;
+            }
+
+            try {
+                showToast('Verifying...');
+                const response = await fetch('verify-mobile.php', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                    },
+                    body: JSON.stringify({
+                        mobile: mobile,
+                        otp: otp
+                    })
+                });
+
+                const data = await response.json();
+
+                if (data.success) {
+                    showToast('Mobile verified successfully! Redirecting to password reset...');
+                    setTimeout(() => {
+                        window.location.href = data.redirect || 'reset-password.html';
+                    }, 2000);
+                } else {
+                    showToast(data.message || 'Verification failed');
+                }
+            } catch (error) {
+                showToast('Network error. Please try again.');
+            }
+        });
+
+        document.getElementById('resend-mobile-otp').addEventListener('click', () => {
+            showToast('Resend functionality not implemented yet');
+        });
+
+        // Toast Notification
+        function showToast(message) {
+            const toast = document.getElementById('toast');
+            toast.textContent = message;
+            toast.classList.add('show');
+
+            setTimeout(() => {
+                toast.classList.remove('show');
+            }, 3000);
+        }
+
+        // Initialize
+        // Check URL parameters for verification messages
+        const urlParams = new URLSearchParams(window.location.search);
+        if (urlParams.get('error') === 'invalid_link') {
+            showToast('Invalid verification link.');
+            showScreen('email-login');
+        } else if (urlParams.get('error') === 'expired_link') {
+            showToast('Verification link has expired. Please try again.');
+            showScreen('email-login');
+        }
+
+        updateProgressDots();
+    </script>
+</body>
+
+</html>

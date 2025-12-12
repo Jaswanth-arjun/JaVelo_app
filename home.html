@@ -1,0 +1,214 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>JaVelo - Home</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+        }
+
+        body {
+            background: linear-gradient(135deg, #f5f7fa 0%, #e4e8f0 100%);
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            padding: 20px;
+        }
+
+        .container {
+            max-width: 400px;
+            width: 100%;
+            margin-top: 50px;
+        }
+
+        .logo-container {
+            text-align: center;
+            margin-bottom: 40px;
+        }
+
+        .logo-gradient {
+            width: 100px;
+            height: 100px;
+            background: linear-gradient(135deg, #76c7ff 0%, #0044ff 50%, #222222 100%);
+            border-radius: 25px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 48px;
+            font-weight: 900;
+            color: white;
+            margin: 0 auto 20px;
+            box-shadow: 0 8px 20px rgba(118, 199, 255, 0.3);
+        }
+
+        .app-name {
+            font-size: 36px;
+            font-weight: 800;
+            background: linear-gradient(to right, #0044ff, #76c7ff);
+            -webkit-background-clip: text;
+            background-clip: text;
+            color: transparent;
+            margin-bottom: 10px;
+        }
+
+        .welcome-card {
+            background: white;
+            border-radius: 20px;
+            padding: 30px;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.1);
+            text-align: center;
+        }
+
+        .welcome-title {
+            font-size: 24px;
+            color: #222222;
+            margin-bottom: 10px;
+        }
+
+        .welcome-message {
+            color: #666666;
+            line-height: 1.6;
+            margin-bottom: 30px;
+        }
+
+        .user-info {
+            background: #f8fbff;
+            padding: 20px;
+            border-radius: 15px;
+            margin-bottom: 30px;
+            border: 1px solid #e0e0e0;
+        }
+
+        .user-info h3 {
+            color: #0044ff;
+            margin-bottom: 10px;
+        }
+
+        .btn-logout {
+            background: linear-gradient(135deg, #0044ff, #76c7ff);
+            border: none;
+            border-radius: 15px;
+            color: white;
+            padding: 15px 30px;
+            font-size: 16px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            width: 100%;
+        }
+
+        .btn-logout:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 20px rgba(118, 199, 255, 0.4);
+        }
+
+        .features {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 15px;
+            margin-top: 30px;
+        }
+
+        .feature-item {
+            background: white;
+            padding: 15px;
+            border-radius: 12px;
+            text-align: center;
+            border: 1px solid #e0e0e0;
+            transition: all 0.3s ease;
+        }
+
+        .feature-item:hover {
+            border-color: #76c7ff;
+            transform: translateY(-5px);
+        }
+
+        .feature-icon {
+            font-size: 24px;
+            color: #0044ff;
+            margin-bottom: 10px;
+        }
+
+        .feature-text {
+            font-size: 14px;
+            color: #333333;
+            font-weight: 500;
+        }
+    </style>
+</head>
+
+<body>
+    <div class="container">
+        <div class="logo-container">
+            <div class="logo-gradient">J</div>
+            <h1 class="app-name">JaVelo</h1>
+            <p style="color: #666666;">Welcome to your travel companion</p>
+        </div>
+
+        <div class="welcome-card">
+            <h2 class="welcome-title" id="userName">Welcome!</h2>
+            <p class="welcome-message">You have successfully logged in to JaVelo. Start your journey now!</p>
+
+            <div class="user-info">
+                <h3>Your Account</h3>
+                <p id="userMobile"></p>
+                <p id="userId"></p>
+            </div>
+
+            <button class="btn-logout" id="logoutBtn">Logout</button>
+
+            <div class="features">
+                <div class="feature-item">
+                    <div class="feature-icon">🚗</div>
+                    <div class="feature-text">Find Rides</div>
+                </div>
+                <div class="feature-item">
+                    <div class="feature-icon">💰</div>
+                    <div class="feature-text">Split Costs</div>
+                </div>
+                <div class="feature-item">
+                    <div class="feature-icon">📍</div>
+                    <div class="feature-text">Track Rides</div>
+                </div>
+                <div class="feature-item">
+                    <div class="feature-icon">⭐</div>
+                    <div class="feature-text">Rate Drivers</div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Check if user is logged in
+        const token = localStorage.getItem('auth_token');
+        const user = JSON.parse(localStorage.getItem('user') || '{}');
+
+        if (!token || !user.id) {
+            // Redirect to login if not authenticated
+            window.location.href = 'index.html';
+        }
+
+        // Display user info
+        document.getElementById('userName').textContent = `Welcome, ${user.name || 'User'}!`;
+        document.getElementById('userMobile').textContent = `Mobile: ${user.mobile || 'N/A'}`;
+        document.getElementById('userId').textContent = `User ID: ${user.id || 'N/A'}`;
+
+        // Logout functionality
+        document.getElementById('logoutBtn').addEventListener('click', () => {
+            localStorage.removeItem('auth_token');
+            localStorage.removeItem('user');
+            window.location.href = 'index.html';
+        });
+
+        console.log('User logged in:', user);
+    </script>
+</body>
+
+</html>
